@@ -1,7 +1,26 @@
 return {
     {
+        "cursortab/cursortab.nvim",
+        lazy = false,
+        build = "cd server && go build",
+        config = function()
+            require("cursortab").setup({
+                log_level = "debug",
+                provider = {
+                    type = "fim",
+                    api_key_env = "ANTHROPIC_AUTH_TOKEN",
+                    url = "https://api.aiorbit.ionos.org", -- if completions fail, try the original URL without /v1
+                    max_tokens = 128,
+                    completion_timeout = 10000,
+                    model = "deepseek-v4p1-flash-1017",
+                },
+            })
+        end,
+    },
+    {
         "zbirenbaum/copilot.lua",
         -- event = "InsertEnter",
+        enabled = false,
         lazy = false,
         dependencies = {
             "copilotlsp-nvim/copilot-lsp", -- (optional) for NES functionality
