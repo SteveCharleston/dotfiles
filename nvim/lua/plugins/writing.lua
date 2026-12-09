@@ -113,5 +113,87 @@ return {
             { "<leader>oa", "<cmd>Obsidian tags<cr>", desc = "Obsidian Tags" },
             { "<leader>od", "<cmd>Obsidian dailies<cr>", desc = "Obsidian Dailies" },
         },
-    }
+    },
+    {
+        "OXY2DEV/markview.nvim",
+        lazy = false,
+
+        config = function()
+            -- Define different colors for Markdown headers
+            local function set_gruvbox_rainbow_headings()
+                -- Gruvbox dark bright accent palette
+                local colors = {
+                    "#fe8019", -- H1: Orange
+                    "#fabd2f", -- H2: Yellow
+                    "#b8bb26", -- H3: Green
+                    "#8ec07c", -- H4: Aqua
+                    "#d3869b", -- H6: Purple
+                    "#fb4934", -- H5: Red
+                }
+
+                for i, hex in ipairs(colors) do
+                    vim.api.nvim_set_hl(0, "@markup.heading." .. i .. ".markdown", {
+                        fg = hex,
+                        bold = true,
+                    })
+                end
+            end
+
+            -- Apply immediately if gruvbox is already loaded
+            set_gruvbox_rainbow_headings()
+
+            -- Re-apply automatically if you reload or switch colorschemes
+            vim.api.nvim_create_autocmd("ColorScheme", {
+                pattern = "*gruvbox*",
+                callback = set_gruvbox_rainbow_headings,
+            })
+
+            local presets = require("markview.presets")
+
+            --- Formats heading numbers starting from heading_2 (skips heading_1)
+            ---@param _ integer
+            ---@param item table
+            ---@return string
+            local function get_sub_number(_, item)
+                if not item or not item.levels then
+                    return ""
+                end
+
+                local parts = {}
+                for i = 2, #item.levels do
+                    if item.levels[i] ~= 0 then
+                        table.insert(parts, item.levels[i])
+                    end
+                end
+
+                if #parts == 0 then
+                    return ""
+                end
+
+                return table.concat(parts, ".") .. ". "
+            end
+
+            require('markview').setup({
+                markdown = {
+                    headings = vim.tbl_deep_extend("force", presets.headings.marker, {
+                        -- Style heading_1 as an unnumbered document title
+                        heading_1 = {
+                            icon = "   ", -- or "" for plain title text
+                        },
+                        -- Start numbering at heading_2 (1, 1.1, 1.1.1, etc.)
+                        heading_2 = { icon = get_sub_number },
+                        heading_3 = { icon = get_sub_number },
+                        heading_4 = { icon = get_sub_number },
+                        heading_5 = { icon = get_sub_number },
+                        heading_6 = { icon = get_sub_number },
+                    }),
+                    block_quotes = presets.obsidian,
+                    horizontal_rules = presets.thin,
+                    list_items = {
+                        enable = false,
+                    },
+                }
+            })
+        end,
+    },
 }
