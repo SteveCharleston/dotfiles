@@ -2,10 +2,19 @@ return {
     {
         "cursortab/cursortab.nvim",
         lazy = false,
+        enabled = false,
         build = "cd server && go build",
         config = function()
             require("cursortab").setup({
                 log_level = "debug",
+                behavior = {
+                    enabled_modes = { "insert" },
+
+                },
+                keymaps = {
+                    accept =  "<Tab>",
+                    partial_accept = "<M-C-N>",
+                },
                 provider = {
                     type = "fim",
                     api_key_env = "ANTHROPIC_AUTH_TOKEN",
@@ -86,13 +95,13 @@ return {
                             url = "${base_url}/v1/messages",
                             schema = {
                                 model = {
-                                    default = "claude-sonnet-5",
+                                    default = "claude-sonnet-4-6",
                                     -- The built-in adapter's `choices` fetches from the
                                     -- hardcoded https://api.anthropic.com/v1/models, which
                                     -- bypasses our proxy override and fails auth. Replace it
                                     -- with a static list instead.
                                     choices = {
-                                        "claude-sonnet-5",
+                                        "claude-sonnet-4-6",
                                         "claude-opus-4-1",
                                     },
                                 },
@@ -113,7 +122,7 @@ return {
                     --    model = "claude-sonnet-5"
                     --},
                     adapter = "anthropic",
-                    model = "claude-sonnet-5",
+                    model = "claude-sonnet-4-6",
                     --adapter = "claude_code",
                     tools = {
                         -- Read-only/low-risk tools: skip the approval prompt
@@ -198,7 +207,7 @@ return {
                 inline = {
                     adapter = {
                         name = "anthropic",
-                        model = "claude-sonnet-5"
+                        model = "claude-sonnet-4-6"
                     },
                 },
                 cli = {
@@ -315,7 +324,7 @@ return {
             providers = {
                 claude = {
                     endpoint = "https://api.anthropic.com",
-                    model = "claude-sonnet-5",
+                    model = "claude-sonnet-4-6",
                     timeout = 30000,
                     request_body = {
                         max_tokens = 20480,
