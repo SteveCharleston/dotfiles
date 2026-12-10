@@ -78,7 +78,8 @@ return {
             "ravitemer/mcphub.nvim",
             "ravitemer/codecompanion-history.nvim",
             "lalitmee/codecompanion-spinners.nvim",
-            'mrjones2014/codecompanion-ui.nvim',
+            "mrjones2014/codecompanion-ui.nvim",
+            "BerniSc/codecompanion-toolresults.nvim",
             --"franco-ruggeri/codecompanion-spinner.nvim",
         },
         opts = {
@@ -95,13 +96,13 @@ return {
                             url = "${base_url}/v1/messages",
                             schema = {
                                 model = {
-                                    default = "claude-sonnet-4-6",
+                                    default = "claude-sonnet-5-5",
                                     -- The built-in adapter's `choices` fetches from the
                                     -- hardcoded https://api.anthropic.com/v1/models, which
                                     -- bypasses our proxy override and fails auth. Replace it
                                     -- with a static list instead.
                                     choices = {
-                                        "claude-sonnet-4-6",
+                                        "claude-sonnet-5-5",
                                         "claude-opus-4-1",
                                     },
                                 },
@@ -122,7 +123,7 @@ return {
                     --    model = "claude-sonnet-5"
                     --},
                     adapter = "anthropic",
-                    model = "claude-sonnet-4-6",
+                    model = "claude-sonnet-5-5",
                     --adapter = "claude_code",
                     tools = {
                         -- Read-only/low-risk tools: skip the approval prompt
@@ -207,7 +208,7 @@ return {
                 inline = {
                     adapter = {
                         name = "anthropic",
-                        model = "claude-sonnet-4-6"
+                        model = "claude-sonnet-5-5"
                     },
                 },
                 cli = {
@@ -297,8 +298,11 @@ return {
                 spinner = {
                     opts = {
                         -- Default spinner style
-                        style = "native",
+                        style = "fidget",
                     },
+                },
+                toolresults = {
+                    enabled = true,
                 },
                 ui = {
                     enabled = false,
@@ -324,7 +328,7 @@ return {
             providers = {
                 claude = {
                     endpoint = "https://api.anthropic.com",
-                    model = "claude-sonnet-4-6",
+                    model = "claude-sonnet-5-5",
                     timeout = 30000,
                     request_body = {
                         max_tokens = 20480,
