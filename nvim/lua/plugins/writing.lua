@@ -181,6 +181,8 @@ return {
                 return table.concat(parts, ".") .. ". "
             end
 
+            require("markview.extras.editor").setup();
+
             require('markview').setup({
                 preview = {
                     icon_provider = "devicons", -- or "mini" / "internal"
