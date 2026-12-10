@@ -220,6 +220,54 @@ return {
                     }),
                 })
             end
+
+            -- Fold headers
+            vim.treesitter.query.set("markdown", "folds", [[
+                ((section (atx_heading)) @fold
+                (#trim! @fold))
+            ]])
+
+            local foldexpr = "v:lua.vim.treesitter.foldexpr()"
+
+            -- Fold options are window-local, so apply them to every window showing the buffer.
+            -- BufWinEnter covers buffers that were loaded in the background (e.g. by
+            -- codecompanion or an LSP), where FileType fires while another window is current.
+            vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+                callback = function(args)
+                    if vim.bo[args.buf].filetype ~= "markdown" then
+                        return
+                    end
+                    for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+                        local wo = vim.wo[win][0]
+                        -- Skip windows that are already set up, so open/closed folds are kept.
+                        -- Check foldmethod too: e.g. the lua ftplugin sets this foldexpr with foldmethod=manual.
+                        if wo.foldmethod ~= "expr" or wo.foldexpr ~= foldexpr then
+                            wo.foldmethod = "expr"
+                            wo.foldexpr = foldexpr
+                            wo.foldtext = ""     -- show the (rendered) heading line itself as the fold line
+                            wo.foldlevel = 99    -- start with everything open
+                        end
+                    end
+                end,
+            })
+
+            -- Files given on the command line (`nvim README.md`) get their folds computed before
+            -- VimEnter. vim.treesitter.foldexpr() drops its fold cache on VimEnter without updating
+            -- the window, which leaves no folds. Recompute them once startup is done.
+            vim.api.nvim_create_autocmd("VimEnter", {
+                once = true,
+                callback = function()
+                    vim.schedule(function()
+                        for _, win in ipairs(vim.api.nvim_list_wins()) do
+                            if vim.wo[win].foldmethod == "expr" and vim.wo[win].foldexpr == foldexpr then
+                                vim.api.nvim_win_call(win, function()
+                                    vim.cmd("normal! zx")
+                                end)
+                            end
+                        end
+                    end)
+                end,
+            })
         end,
     },
 }
