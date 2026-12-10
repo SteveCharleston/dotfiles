@@ -39,9 +39,9 @@ swipe:
 #      command: 'ydotool key super+s'
 
 threshold:
-  swipe: 0.8
+  swipe: 0.3
   pinch: 0.1
 
 interval:
-  swipe: 1.7
+  swipe: 1
   pinch: 1
