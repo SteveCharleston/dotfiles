@@ -43,7 +43,7 @@ return {
                 folder = "tmpl",
             },
             ui = {
-                enable = true,
+                enable = false,
                 bullets = { char = "", hl_group = "ObsidianBullet" },
                 max_file_length = 100000,
             },
@@ -94,15 +94,15 @@ return {
             end,
 
         },
-        init = function()
-            vim.cmd([[
-                augroup markdown_conceal
-                autocmd!
-                " Setup formatexpr specified filetype(s).
-                autocmd FileType markdown setlocal conceallevel=1 concealcursor=
-                augroup end
-            ]])
-        end,
+        -- init = function()
+        --     vim.cmd([[
+        --         augroup markdown_conceal
+        --         autocmd!
+        --         " Setup formatexpr specified filetype(s).
+        --         autocmd FileType markdown setlocal conceallevel=1 concealcursor=
+        --         augroup end
+        --     ]])
+        -- end,
         keys = {
             { "<leader>ot", "<cmd>Obsidian today<cr>", desc = "Obsidian Today" },
             { "<leader>oy", "<cmd>Obsidian yesterday<cr>", desc = "Obsidian Yesterday" },
@@ -135,8 +135,8 @@ return {
                     "#fabd2f", -- H2: Yellow
                     "#b8bb26", -- H3: Green
                     "#8ec07c", -- H4: Aqua
-                    "#d3869b", -- H6: Purple
-                    "#fb4934", -- H5: Red
+                    "#d3869b", -- H5: Purple
+                    "#fb4934", -- H6: Red
                 }
 
                 for i, hex in ipairs(colors) do
@@ -183,9 +183,12 @@ return {
 
             require('markview').setup({
                 preview = {
+                    icon_provider = "devicons", -- or "mini" / "internal"
+                    modes = { "n", "no", "i", "c" },
                     filetypes = { "markdown", "codecompanion" },
                     ignore_buftypes = {},
                     hybrid_modes = { "i", "n" },
+                    linewise_hybrid_mode = true,
                 },
                 markdown = {
                     headings = vim.tbl_deep_extend("force", presets.headings.marker, {
