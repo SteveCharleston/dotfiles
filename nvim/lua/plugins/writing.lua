@@ -116,7 +116,15 @@ return {
     },
     {
         "OXY2DEV/markview.nvim",
+        enabled = true,
         lazy = false,
+
+        init = function()
+            -- markview's built-in nvim-cmp integration also overrides the cmp sources of the
+            -- "codecompanion" filetype, which hides codecompanion's own completions.
+            -- Skip it and register the markview source for markdown only (see config below).
+            vim.g.markview_cmp_loaded = true
+        end,
 
         config = function()
             -- Define different colors for Markdown headers
@@ -174,6 +182,11 @@ return {
             end
 
             require('markview').setup({
+                preview = {
+                    filetypes = { "markdown", "codecompanion" },
+                    ignore_buftypes = {},
+                    hybrid_modes = { "i", "n" },
+                },
                 markdown = {
                     headings = vim.tbl_deep_extend("force", presets.headings.marker, {
                         -- Style heading_1 as an unnumbered document title
@@ -194,6 +207,16 @@ return {
                     },
                 }
             })
+
+            local has_cmp, cmp = pcall(require, "cmp")
+            if has_cmp then
+                cmp.register_source("cmp-markview", require("cmp-markview"))
+                cmp.setup.filetype("markdown", {
+                    sources = vim.list_extend(vim.deepcopy(require("cmp.config").global.sources or {}), {
+                        { name = "cmp-markview", keyword_length = 1 },
+                    }),
+                })
+            end
         end,
     },
 }
