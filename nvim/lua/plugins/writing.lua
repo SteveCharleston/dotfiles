@@ -188,7 +188,7 @@ return {
                     filetypes = { "markdown", "codecompanion" },
                     ignore_buftypes = {},
                     hybrid_modes = { "i", "n" },
-                    linewise_hybrid_mode = true,
+                    hybrid_mode = true,
                 },
                 markdown = {
                     headings = vim.tbl_deep_extend("force", presets.headings.marker, {
